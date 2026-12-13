@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>台灣地名由來｜地名裡的歷史課</title>
+<meta name="description" content="探索 80+ 個台灣地名的由來：原住民語源、漢人開墾、地理特徵與歷史事件，附每日一地名與測驗。">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Noto Sans TC","PingFang TC",sans-serif;background:#f6f1e7;color:#2b2118;line-height:1.6}
+header{background:linear-gradient(135deg,#14532d,#166534 55%,#b45309);color:#fff;padding:28px 18px 22px;text-align:center}
+header h1{margin:0;font-size:clamp(26px,6vw,42px);letter-spacing:.04em}header p{margin:6px 0 0;opacity:.92}
+.wrap{max-width:1080px;margin:auto;padding:16px}
+.card{background:#fff;border:1px solid #e7dcc8;border-radius:16px;padding:16px;box-shadow:0 2px 10px rgba(60,40,10,.06);margin-bottom:16px}
+.daily{border-left:6px solid #b45309;background:#fffbeb}
+.daily h2{margin:0 0 4px;font-size:20px}.daily .big{font-size:30px;font-weight:800;color:#14532d}
+.controls{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:720px){.controls{grid-template-columns:2fr 1fr 1fr}}
+input,select{width:100%;padding:12px;border:1.5px solid #d6c7a8;border-radius:10px;font-size:16px;background:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{border:1.5px solid #166534;background:#fff;color:#14532d;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:15px}
+.chip[aria-pressed="true"]{background:#166534;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.place{background:#fff;border:1px solid #e7dcc8;border-radius:14px;padding:14px;cursor:pointer;text-align:left;width:100%;font:inherit}
+.place:hover{border-color:#b45309;transform:translateY(-1px)}
+.place h3{margin:0;font-size:22px;color:#14532d}.place p{margin:6px 0 0;color:#5b4a36;font-size:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tag{display:inline-block;background:#dcfce7;color:#14532d;border-radius:999px;padding:1px 9px;font-size:12px;margin-right:4px}
+.tag.cat{background:#fef3c7;color:#92400e}.tag.area{background:#e0e7ff;color:#3730a3}
+.btn{background:#166534;color:#fff;border:0;border-radius:10px;padding:11px 20px;font-size:16px;cursor:pointer}
+.btn.alt{background:#b45309}.btn.ghost{background:#fff;color:#14532d;border:1.5px solid #166534}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.modal{position:fixed;inset:0;background:rgba(20,15,5,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.modal.open{display:flex}.modal .box{background:#fff;border-radius:18px;max-width:560px;width:100%;padding:22px;max-height:88vh;overflow:auto}
+.modal h2{margin:0;font-size:30px;color:#14532d}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:12px;border:1.5px solid #d6c7a8;border-radius:10px;background:#fff;font-size:16px;cursor:pointer}
+.opt.correct{background:#dcfce7;border-color:#166534}.opt.wrong{background:#fee2e2;border-color:#b91c1c}
+.progress{height:10px;background:#e7dcc8;border-radius:99px;overflow:hidden}.progress i{display:block;height:100%;background:#b45309;transition:width .3s}
+footer{max-width:1080px;margin:auto;padding:8px 16px 32px;color:#6b5a44;font-size:13px}
+.muted{color:#6b5a44;font-size:14px}.score{font-weight:800;color:#b45309}
+</style></head><body>
+<header><h1>🗺️ 台灣地名由來</h1><p>每個地名，都是一堂濃縮的歷史課</p></header>
+<main class="wrap">
+<section class="card daily" id="dailyCard" aria-label="每日一地名"></section>
+
+<section class="card">
+ <div class="row"><h2 style="margin:0">🔍 探索地名</h2><span class="muted" id="countText"></span></div>
+ <div class="controls" style="margin-top:12px">
+  <input id="searchInput" type="search" placeholder="搜尋地名、縣市或關鍵字，如：溫泉、平埔、港口…" aria-label="搜尋">
+  <select id="regionFilter" aria-label="地區篩選"><option value="全部">全部地區</option><option>北</option><option>中</option><option>南</option><option>東</option><option>離島</option></select>
+  <select id="catFilter" aria-label="由來分類"><option value="全部">全部由來</option><option>原住民語源</option><option>漢人開墾</option><option>地理特徵</option><option>歷史事件</option></select>
+ </div>
+ <div class="chips" id="regionChips"></div>
+</section>
+<section class="grid" id="list" aria-live="polite"></section>
+<p class="card" id="empty" hidden>找不到符合的地名，換個關鍵字試試。</p>
+
+<section class="card" id="quizCard">
+ <div class="row"><h2 style="margin:0">🏆 地名測驗</h2><span>最佳成績：<span class="score" id="bestText">—</span></span></div>
+ <p class="muted">10 題選擇題：這個地名的由來是？哪個地名意為…？答對得分，連對有加成。</p>
+ <div id="quizBody"><button class="btn alt" id="startQuiz">開始測驗</button></div>
+ <p><button class="btn ghost" id="muteBtn" aria-pressed="false">🔊 音效開</button></p>
+</section>
+</main>
+<footer><p><strong>免責聲明：</strong>本站為非營利教育用途。地名由來常有多種說法並存，本站內容為簡化整理、僅供參考，不保證與學術考證完全一致；重要引用請查閱地方志、原住民族委員會及各縣市政府等官方或學術資料。原住民語源的拼寫與詮釋可能因族群與語言差異而不同，敬請尊重各族群的自我詮釋。</p></footer>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="box" id="modalBox"></div></div>
+
+<script>
+"use strict";
+// [name, area, region, category, meaning, story]
+const RAW=[
+["臺北","臺北市","北","地理特徵","臺灣北部","清代設臺北府，取「臺灣之北」意，府城即今臺北市中心一帶。"],
+["基隆","基隆市","北","原住民語源","凱達格蘭族聚落","源自凱達格蘭族社名「雞籠」，後取吉祥字改為基隆，意為基地昌隆。"],
+["板橋","新北市","北","漢人開墾","木板橋","清代移民在湳仔溪上搭木板橋通行，橋邊形成市街而得名。"],
+["淡水","新北市","北","地理特徵","淡水河口","位於淡水河出海口，河水味淡，相對於海水鹹而稱淡水。"],
+["新莊","新北市","北","漢人開墾","新興的村莊","清代漢人新開墾的聚落，稱「新莊」，曾是淡水河重要河港。"],
+["三峽","新北市","北","地理特徵","三條溪匯流","大漢溪、橫溪、三峽河三溪匯流，舊稱三角湧，後改三峽。"],
+["鶯歌","新北市","北","地理特徵","形似鸚哥的石頭","溪邊有巨石形似鸚哥（鸚鵡），舊稱鸚哥石，後簡化為鶯歌。"],
+["桃園","桃園市","北","地理特徵","桃花滿園","清代此地遍植桃樹，春天桃花盛開，故稱桃仔園，後改桃園。"],
+["中壢","桃園市","北","漢人開墾","中途的驛站聚落","「壢」是客家話坑谷地；此地居桃園與新竹之間，為往來中途站。"],
+["大溪","桃園市","北","地理特徵","大漢溪畔","位於大漢溪（大嵙崁溪）畔的河港市鎮，舊稱大嵙崁。"],
+["新竹","新竹市","北","漢人開墾","新開墾的竹塹","舊稱竹塹：以竹圍成的壕溝防禦工事；設縣時改稱新竹。"],
+["竹東","新竹縣","北","地理特徵","竹塹之東","位於竹塹（新竹）東方的客家聚落，舊稱樹杞林。"],
+["宜蘭","宜蘭縣","北","原住民語源","噶瑪蘭族之地","源自噶瑪蘭族（蛤仔難）；清代設噶瑪蘭廳，後改宜蘭。"],
+["羅東","宜蘭縣","北","原住民語源","猴子（rutung）","源自噶瑪蘭語 rutung（猴子），此地昔日猴群多而得名。"],
+["礁溪","宜蘭縣","北","地理特徵","溪中有礁石","溪流多礁石而稱礁溪，以溫泉聞名，舊稱旱溪。"],
+["蘇澳","宜蘭縣","北","歷史事件","蘇姓船長開港","相傳清代船長蘇士尾在此避風開港，後人稱蘇澳。"],
+["頭城","宜蘭縣","北","漢人開墾","開蘭第一城","吳沙率眾開墾蘭陽平原建立的第一個城鎮，故稱頭城。"],
+["萬華","臺北市","北","歷史事件","萬年繁華","舊稱艋舺（獨木舟之意）；日治時期改稱萬華，取萬年繁華。"],
+["大稻埕","臺北市","北","漢人開墾","曬稻穀的廣場","清代此地有大片曬穀場（稻埕），後發展為茶葉貿易中心。"],
+["北投","臺北市","北","原住民語源","女巫（patou）","源自凱達格蘭語 patou（女巫），與北投溫泉的硫磺傳說有關。"],
+["士林","臺北市","北","漢人開墾","士子如林","舊稱八芝蘭；清代文風鼎盛，取「士子如林」改稱士林。"],
+["內湖","臺北市","北","地理特徵","內陸的湖泊","昔日基隆河畔有內陸湖沼，位於山內，故稱內湖。"],
+["松山","臺北市","北","地理特徵","松樹山丘","舊稱錫口；日治時期因近郊松山（今象山一帶松林）改名。"],
+["烏來","新北市","北","原住民語源","溫泉（ulay）","源自泰雅語 ulay（溫泉），族人發現冒煙熱泉而稱之。"],
+["瑞芳","新北市","北","歷史事件","瑞芳礦業","清代礦商以「瑞芳」為商號開採金礦，聚落因礦業興起得名。"],
+["九份","新北市","北","漢人開墾","九份物資","清代此地僅九戶人家，採買物資常備九份，久而稱九份。"],
+["苗栗","苗栗縣","中","原住民語源","平原（bari）","源自道卡斯族語 bari（平原），漢人譯寫為貓裏，後改苗栗。"],
+["竹南","苗栗縣","中","地理特徵","竹塹之南","位於竹塹（新竹）之南，舊稱中港，設鎮時改竹南。"],
+["頭份","苗栗縣","中","漢人開墾","第一份開墾地","清代拓墾時將土地分股，此地為頭一份（第一股），故稱頭份。"],
+["臺中","臺中市","中","地理特徵","臺灣中部","位於臺灣中西部，清代建省時定為省會，取臺灣之中意。"],
+["豐原","臺中市","中","地理特徵","豐饒的原野","舊稱葫蘆墩；日治改名豐原，取物產豐饒的平原之意。"],
+["大甲","臺中市","中","原住民語源","道卡斯族社名","源自道卡斯族大甲社（Taokas），為平埔族重要聚落。"],
+["清水","臺中市","中","地理特徵","清澈的泉水","舊稱牛罵頭；因有清澈湧泉，日治時期改稱清水。"],
+["沙鹿","臺中市","中","原住民語源","拍瀑拉族沙轆社","源自拍瀑拉族沙轆社（Salach），漢人譯音後改沙鹿。"],
+["彰化","彰化縣","中","歷史事件","彰顯皇化","清雍正年間設縣，取「彰顯皇化」之意命名彰化。"],
+["鹿港","彰化縣","中","地理特徵","鹿群出沒的港口","昔日為鹿群棲息、鹿皮貿易的港口，故稱鹿仔港，簡稱鹿港。"],
+["員林","彰化縣","中","漢人開墾","圓形的樹林","舊稱圓林仔，因聚落旁有圓形樹林，後雅化為員林。"],
+["北斗","彰化縣","中","地理特徵","寶斗（米斗）","舊稱寶斗，因形似米斗、為米穀集散地，後改北斗。"],
+["南投","南投縣","中","原住民語源","洪雅族南投社","源自洪雅族南投社（Ramtau），為平埔族聚落譯音。"],
+["埔里","南投縣","中","原住民語源","噶哈巫族埔里社","源自噶哈巫族埔里社，盆地地形，昔為原住民族聚居地。"],
+["草屯","南投縣","中","漢人開墾","草料屯積地","清代軍隊屯積草料之處，或漢人開墾草地成屯而得名。"],
+["竹山","南投縣","中","地理特徵","竹林之山","舊稱林圮埔；因盛產竹子、竹林遍山，改稱竹山。"],
+["集集","南投縣","中","原住民語源","集集社","源自洪雅族集集社譯音，為濁水溪畔聚落。"],
+["日月潭","南投縣","中","地理特徵","日潭與月潭","湖面以拉魯島為界，東側形似日輪、西側形似月鉤而得名。"],
+["霧峰","臺中市","中","地理特徵","霧氣籠罩的山峰","舊稱阿罩霧；清晨霧氣籠罩山峰，後改稱霧峰。"],
+["大里","臺中市","中","漢人開墾","大里的聚落","清代林爽文事件發源地；「里」為聚落單位，規模較大稱大里。"],
+["東勢","臺中市","中","地理特徵","東邊的山勢","位於大甲溪東岸山勢之地，為客家聚落，舊稱東勢角。"],
+["通霄","苗栗縣","中","地理特徵","通往雲霄","舊稱吞霄（道卡斯語譯音）；後雅化為通霄，取直通雲霄。"],
+["嘉義","嘉義市","南","歷史事件","嘉獎義行","清代林爽文事件時諸羅居民協助守城，乾隆賜名嘉義。"],
+["朴子","嘉義縣","南","地理特徵","朴子樹","舊稱樸仔腳，因廟前有大朴子樹，聚落圍樹而生。"],
+["布袋","嘉義縣","南","地理特徵","形似布袋的海灣","海岸地形形似布袋，或昔日布袋鹽場而得名，以鹽業聞名。"],
+["臺南","臺南市","南","地理特徵","臺灣南部","臺灣最早開發的城市，位於西南部，鄭氏時期稱東都、承天府。"],
+["安平","臺南市","南","歷史事件","安平鎮","鄭成功改荷蘭熱蘭遮城一帶為安平鎮，取平安之意。"],
+["麻豆","臺南市","南","原住民語源","西拉雅族麻豆社","源自西拉雅族麻豆社（Mattau），為平埔四大社之一。"],
+["新營","臺南市","南","漢人開墾","新設立的營盤","清代新設軍營駐紮之地，聚落因營盤而興，稱新營。"],
+["善化","臺南市","南","歷史事件","善於教化","舊稱灣裡；清代設善化里，取勸善教化之意。"],
+["高雄","高雄市","南","原住民語源","打狗（刺竹）","舊稱打狗，源自馬卡道語 takau（刺竹）；日治改以日本地名高雄。"],
+["鳳山","高雄市","南","地理特徵","形似鳳凰的山","境內鳳山形似展翅鳳凰，清代鳳山縣治所在。"],
+["岡山","高雄市","南","地理特徵","山丘崗地","舊稱阿公店；因地勢為崗丘，日治改稱岡山。"],
+["旗山","高雄市","南","地理特徵","形似旗幟的山","舊稱蕃薯寮；旗尾山形似旗幟，日治改稱旗山。"],
+["美濃","高雄市","南","地理特徵","美麗的山濃霧","舊稱瀰濃（河川名）；後改美濃，為客家聚落。"],
+["屏東","屏東縣","南","地理特徵","半屏山之東","位於半屏山（大武山）之東，舊稱阿猴，後改屏東。"],
+["恆春","屏東縣","南","地理特徵","四季如春","氣候溫暖、四季如春，清代設恆春縣，取恆久春意。"],
+["東港","屏東縣","南","地理特徵","東邊的港口","位於東港溪出海口，為漁港，昔稱東津。"],
+["潮州","屏東縣","南","漢人開墾","潮州移民","清代廣東潮州移民來此開墾，以原鄉潮州為地名。"],
+["鹽埕","高雄市","南","漢人開墾","曬鹽的場地","昔日為鹽田曬鹽之埕（場地），聚落因鹽業得名。"],
+["左營","高雄市","南","歷史事件","左營軍營","鄭氏時期設左營軍隊駐紮，營盤所在地稱左營。"],
+["楠梓","高雄市","南","地理特徵","楠仔樹林","昔日遍生楠仔樹（楠木），舊稱楠仔坑，後改楠梓。"],
+["枋寮","屏東縣","南","漢人開墾","木板搭建的寮舍","「枋」為木板，清代移民以木板搭寮居住開墾而得名。"],
+["車城","屏東縣","南","歷史事件","牛車圍城","相傳清代居民以牛車圍成城牆抵禦攻擊，故稱車城。"],
+["花蓮","花蓮縣","東","原住民語源","洄瀾（海浪迴旋）","舊稱洄瀾：花蓮溪入海處海浪迴旋洄瀾，後音近改花蓮。"],
+["玉里","花蓮縣","東","原住民語源","璞石閣","舊稱璞石閣（阿美語譯音）；日治改玉里，取玉石之里。"],
+["瑞穗","花蓮縣","東","地理特徵","稻穗豐收","舊稱水尾；日治改瑞穗，取稻穗豐登、吉祥之意。"],
+["鳳林","花蓮縣","東","地理特徵","鳳凰林木","舊稱馬里勿；因山形似鳳、林木茂盛改稱鳳林。"],
+["吉安","花蓮縣","東","歷史事件","吉祥平安","舊稱七腳川（阿美族社名）；日治改吉安，取吉祥平安。"],
+["新城","花蓮縣","東","漢人開墾","新建立的城鎮","清代漢人新築城鎮，與舊聚落相對而稱新城。"],
+["臺東","臺東縣","東","地理特徵","臺灣東部","位於臺灣東南部，舊稱卑南，設縣時取臺灣之東。"],
+["成功","臺東縣","東","歷史事件","鄭成功","舊稱麻荖漏（阿美語）；戰後改成功，紀念鄭成功。"],
+["關山","臺東縣","東","地理特徵","關隘之山","舊稱里壠；因兩山對峙如關隘，日治改稱關山。"],
+["池上","臺東縣","東","地理特徵","大池之上","位於大陂池上方，舊稱池上，以稻米聞名。"],
+["鹿野","臺東縣","東","地理特徵","鹿群原野","昔日原野多鹿群棲息，舊稱鹿寮，後改鹿野。"],
+["太麻里","臺東縣","東","原住民語源","排灣語太陽升起之地","源自排灣語 Taimali，意為太陽升起、照耀之地。"],
+["大武","臺東縣","東","原住民語源","排灣族大武社","源自排灣族大武社譯音，為南迴海岸聚落。"],
+["長濱","臺東縣","東","地理特徵","長長的海濱","海岸線綿長，舊稱加走灣，後改長濱。"],
+["豐濱","花蓮縣","東","地理特徵","豐饒的海濱","舊稱貓公（阿美族社名）；改豐濱，取海濱豐饒。"],
+["卑南","臺東縣","東","原住民語源","卑南族","源自卑南族（Puyuma）聚落，為臺東平原原住民族。"],
+["澎湖","澎湖縣","離島","地理特徵","澎湃的湖灣","海灣波濤澎湃如湖，或平湖（內海平靜）音轉而來。"],
+["馬公","澎湖縣","離島","歷史事件","媽宮（天后宮）","舊稱媽宮，因媽祖天后宮而得名，後音近改馬公。"],
+["湖西","澎湖縣","離島","地理特徵","湖灣之西","位於澎湖內海（湖）西岸，舊稱湖西澳。"],
+["白沙","澎湖縣","離島","地理特徵","白色沙灘","海岸多白沙，舊稱白沙島，鄉名由此而來。"],
+["西嶼","澎湖縣","離島","地理特徵","西邊的島嶼","澎湖群島西側大島，舊稱漁翁島。"],
+["望安","澎湖縣","離島","歷史事件","望之平安","舊稱八罩島；改望安，取往來船隻望見即平安。"],
+["七美","澎湖縣","離島","歷史事件","七美人塚","紀念七位女子投井殉節傳說，舊稱大嶼，改名七美。"],
+["金門","金門縣","離島","地理特徵","固若金湯的門戶","明代設守禦千戶所，取「固若金湯，雄鎮海門」而稱金門。"],
+["金城","金門縣","離島","歷史事件","金門城","明代金門守禦千戶所城池所在，稱金門城，簡稱金城。"],
+["金沙","金門縣","離島","地理特徵","金色的沙灘","舊稱沙尾；海岸沙灘金黃，改稱金沙。"],
+["烈嶼","金門縣","離島","地理特徵","裂開的島嶼","舊稱裂嶼：島形似裂開，或與金門本島相對而稱小金門。"],
+["馬祖","連江縣","離島","歷史事件","媽祖靈穴","相傳媽祖遺體漂至南竿，鄉人立廟，列島因媽祖得名馬祖。"],
+["南竿","連江縣","離島","地理特徵","南邊的竿島","馬祖列島中南方的竿形島嶼，與北竿相對。"],
+["北竿","連江縣","離島","地理特徵","北邊的竿島","馬祖列島中北方的竿形島嶼，舊稱長竿。"],
+["東引","連江縣","離島","地理特徵","東邊的引島","位於馬祖東北方，舊稱東湧，取東方引領之意。"],
+["蘭嶼","臺東縣","離島","地理特徵","蝴蝶蘭之島","島上盛產蝴蝶蘭，戰後改名蘭嶼；達悟族稱 Pongso no Tao（人之島）。"],
+["綠島","臺東縣","離島","地理特徵","綠意盎然的島","舊稱火燒島；戰後因島上綠意盎然改名綠島。"]
+];
+const places=RAW.map((r,i)=>({id:i,name:r[0],area:r[1],region:r[2],category:r[3],meaning:r[4],story:r[5]}));
+const $=id=>document.getElementById(id);
+const state={region:"全部",category:"全部",query:"",muted:false,quiz:null};
+const BEST_KEY="tw-place-names-best-v1";
+let audioCtx=null;
+function beep(ok){if(state.muted)return;try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=ok?880:220;o.connect(g);g.connect(audioCtx.destination);g.gain.setValueAtTime(.12,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.25);o.start();o.stop(audioCtx.currentTime+.25);}catch(e){}}
+function hashStr(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h;}
+function dailyPlace(dateStr){const d=dateStr||new Date().toISOString().slice(0,10);return places[hashStr(d)%places.length];}
+function filterPlaces(){const q=state.query.trim();return places.filter(p=>
+ (state.region==="全部"||p.region===state.region)&&
+ (state.category==="全部"||p.category===state.category)&&
+ (!q||(p.name+p.area+p.meaning+p.story+p.category).includes(q)));}
+function tags(p){return `<span class="tag">${p.region}部</span><span class="tag cat">${p.category}</span><span class="tag area">${p.area}</span>`;}
+function renderDaily(){const p=dailyPlace();$("dailyCard").innerHTML=`<h2>📅 每日一地名</h2><div class="big">${p.name}</div>${tags(p)}<p><strong>意為：</strong>${p.meaning}</p><p>${p.story}</p><button class="btn ghost" data-open="${p.id}">看詳情</button>`;
+ $("dailyCard").querySelector("[data-open]").onclick=()=>openDetail(p.id);}
+function renderChips(){$("regionChips").innerHTML=["全部","北","中","南","東","離島"].map(r=>`<button class="chip" data-region="${r}" aria-pressed="${state.region===r}">${r==="全部"?"全部":r+"部"}</button>`).join("");
+ document.querySelectorAll("[data-region]").forEach(b=>b.onclick=()=>{state.region=b.dataset.region;$("regionFilter").value=state.region;render();});}
+function render(){renderChips();const list=filterPlaces();$("countText").textContent=`共 ${list.length} / ${places.length} 個地名`;
+ $("empty").hidden=list.length>0;
+ $("list").innerHTML=list.map(p=>`<button class="place" data-place="${p.id}"><h3>${p.name}</h3>${tags(p)}<p>${p.story}</p></button>`).join("");
+ document.querySelectorAll("[data-place]").forEach(b=>b.onclick=()=>openDetail(+b.dataset.place));}
+function openDetail(id){const p=places[id];if(!p)return null;
+ $("modalBox").innerHTML=`<h2>${p.name}</h2><p>${tags(p)}</p><p><strong>字面／原意：</strong>${p.meaning}</p><p><strong>由來：</strong>${p.story}</p><p class="muted">分類：${p.category}｜地區：${p.region}部（${p.area}）。地名由來常有多種說法，本站為簡化整理。</p><button class="btn" id="closeModal">關閉</button>`;
+ $("modal").classList.add("open");$("closeModal").onclick=closeModal;return p;}
+function closeModal(){$("modal").classList.remove("open");}
+$("modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal();});
+$("searchInput").addEventListener("input",e=>{state.query=e.target.value;render();});
+$("regionFilter").addEventListener("change",e=>{state.region=e.target.value;render();});
+$("catFilter").addEventListener("change",e=>{state.category=e.target.value;render();});
+// quiz
+function shuffle(a,rng){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor((rng||Math.random)()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function makeQuiz(rng){const picked=shuffle(places,rng).slice(0,10);
+ return picked.map((p,i)=>{const others=shuffle(places.filter(x=>x.id!==p.id),rng).slice(0,3);
+  if(i%2===0){const options=shuffle([p.story,...others.map(o=>o.story)],rng);
+   return{type:"origin",place:p,question:`「${p.name}」這個地名的由來是？`,options,answer:options.indexOf(p.story)};}
+  const options=shuffle([p.name,...others.map(o=>o.name)],rng);
+  return{type:"meaning",place:p,question:`哪個地名意為「${p.meaning}」？`,options,answer:options.indexOf(p.name)};});}
+function bestScore(){const v=+localStorage.getItem(BEST_KEY);return isFinite(v)&&v>0?v:null;}
+function renderBest(){$("bestText").textContent=bestScore()===null?"—":bestScore()+" 分";}
+function startQuiz(){state.quiz={qs:makeQuiz(),idx:0,score:0,streak:0,correct:0};renderQuiz();}
+function renderQuiz(){const q=state.quiz;if(!q)return;
+ if(q.idx>=q.qs.length){const isBest=bestScore()===null||q.score>bestScore();
+  if(isBest)localStorage.setItem(BEST_KEY,String(q.score));renderBest();
+  $("quizBody").innerHTML=`<h3>🎉 測驗完成！</h3><p>答對 ${q.correct} / ${q.qs.length} 題，得分 <span class="score">${q.score}</span>${isBest?"（新紀錄！）":""}</p><button class="btn alt" id="againBtn">再玩一次</button>`;
+  $("againBtn").onclick=startQuiz;beep(true);return;}
+ const cur=q.qs[q.idx];
+ $("quizBody").innerHTML=`<div class="row"><span>第 ${q.idx+1} / ${q.qs.length} 題</span><span>得分 <span class="score">${q.score}</span>｜連對 ${q.streak}</span></div>
+ <div class="progress"><i style="width:${q.idx/q.qs.length*100}%"></i></div><h3>${cur.question}</h3>
+ ${cur.options.map((o,i)=>`<button class="opt" data-opt="${i}">${"ABCD"[i]}. ${o}</button>`).join("")}<p id="quizMsg"></p>`;
+ document.querySelectorAll("[data-opt]").forEach(b=>b.onclick=()=>answerQuiz(+b.dataset.opt));}
+function answerQuiz(i){const q=state.quiz;if(!q||q.idx>=q.qs.length)return null;const cur=q.qs[q.idx];const ok=i===cur.answer;
+ if(ok){q.streak++;q.correct++;q.score+=10+(q.streak-1)*2;}else q.streak=0;beep(ok);
+ document.querySelectorAll("[data-opt]").forEach((b,j)=>{b.disabled=true;if(j===cur.answer)b.classList.add("correct");else if(j===i)b.classList.add("wrong");});
+ $("quizMsg").innerHTML=(ok?"✅ 答對了！":"❌ 答錯了。")+` <strong>${cur.place.name}</strong>：${cur.place.story} <button class="btn" id="nextBtn">${q.idx+1>=q.qs.length?"看結果":"下一題"}</button>`;
+ $("nextBtn").onclick=()=>{q.idx++;renderQuiz();};return ok;}
+$("startQuiz").onclick=startQuiz;
+$("muteBtn").onclick=()=>{state.muted=!state.muted;$("muteBtn").textContent=state.muted?"🔇 音效關":"🔊 音效開";$("muteBtn").setAttribute("aria-pressed",String(state.muted));};
+renderDaily();render();renderBest();
+window.__app={places,state,filterPlaces,dailyPlace,makeQuiz,startQuiz,answerQuiz,openDetail,bestScore,hashStr,BEST_KEY};
+</script></body></html>
